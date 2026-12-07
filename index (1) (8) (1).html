@@ -117,7 +117,166 @@ footer{text-align:center;padding:25px;color:#8d9ab0}
 
 </div>
 </div>
+<footer>DIAMONDX © 2026 | Demo Top-Up Store</footer>
 
+<script>
+const FORM_URL="https://submit-form.com/DhnLHhLWv";
+const products=[
+["100 Diamonds","Rs. 90"],
+["310 Diamonds","Rs. 350"],
+["520 Diamonds","Rs. 600"],
+["1060 Diamonds","Rs. 1200"],
+["2180 Diamonds","Rs. 2800"],
+["5600 Diamonds","Rs. 7000"],
+["Weekly Membership","Rs. 250"],
+["Monthly Membership","Rs. 1000"]
+];
+
+let selected=null;
+let user=null;
+
+let accounts=JSON.parse(localStorage.getItem("dx_accounts")||"{}");
+
+const box=document.getElementById("packages");
+
+products.forEach((p,i)=>{
+const el=document.createElement("div");
+el.className="pkg";
+el.innerHTML="<strong>"+p[0]+"</strong><p>"+p[1]+"</p><p>SELECT PACKAGE</p>";
+el.onclick=()=>{
+document.querySelectorAll(".pkg").forEach(x=>x.classList.remove("selected"));
+el.classList.add("selected");
+selected=p;
+};
+box.appendChild(el);
+});
+
+function signup(){
+const e=document.getElementById("email").value.trim().toLowerCase();
+const p=document.getElementById("password").value;
+
+if(!e||!p)return alert("Enter email and demo password");
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return alert("Invalid email");
+if(p.length<6)return alert("Password must be at least 6 characters");
+if(accounts[e])return alert("Account already exists");
+
+accounts[e]=p;
+localStorage.setItem("dx_accounts",JSON.stringify(accounts));
+alert("Demo account created. Please login.");
+}
+
+function login(){
+const e=document.getElementById("email").value.trim().toLowerCase();
+const p=document.getElementById("password").value;
+
+if(accounts[e]!==p)return alert("Incorrect login details");
+
+user=e;
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("userEmail").textContent="Email: "+user;
+page("store");
+}
+
+function logout(){
+user=null;
+selected=null;
+document.getElementById("app").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+}
+
+function page(name){
+document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+document.getElementById(name).classList.remove("hidden");
+if(name==="orders")loadOrders();
+}
+
+async function order(){
+if(!selected)return alert("Please select a package");
+
+const uid=document.getElementById("uid").value.trim();
+const nickname=document.getElementById("nickname").value.trim();
+const payment=document.getElementById("payment").value;
+
+if(!uid)return alert("Enter Player UID");
+if(!payment)return alert("Select a payment method");
+
+const data={
+customer_email:user,
+package:selected[0],
+price:selected[1],
+player_uid:uid,
+nickname:nickname,
+payment_method:payment,
+status:"DEMO - NOT PAID",
+date:new Date().toLocaleString()
+};
+
+try{
+const response=await fetch(FORM_URL,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Accept":"application/json"
+},
+body:JSON.stringify(data)
+});
+
+if(!response.ok)throw new Error("Form submission failed");
+
+let orders=JSON.parse(localStorage.getItem("dx_orders")||"{}");
+if(!orders[user])orders[user]=[];
+orders[user].push(data);
+localStorage.setItem("dx_orders",JSON.stringify(orders));
+
+alert("Demo order submitted successfully!");
+
+selected=null;
+document.querySelectorAll(".pkg").forEach(x=>x.classList.remove("selected"));
+document.getElementById("uid").value="";
+document.getElementById("nickname").value="";
+document.getElementById("payment").value="";
+page("orders");
+
+}catch(err){
+alert("Order submission failed. Please try again.");
+}
+}
+
+function loadOrders(){
+const all=JSON.parse(localStorage.getItem("dx_orders")||"{}");
+const list=document.getElementById("orderList");
+list.innerHTML="";
+const mine=all[user]||[];
+
+if(!mine.length){
+list.textContent="No orders found.";
+return;
+}
+
+mine.slice().reverse().forEach(o=>{
+const div=document.createElement("div");
+div.className="order";
+
+const title=document.createElement("h3");
+title.textContent=o.package;
+
+const details=document.createElement("p");
+details.textContent="Price: "+o.price+" | UID: "+o.player_uid;
+
+const status=document.createElement("p");
+status.textContent="Status: "+o.status;
+
+const date=document.createElement("small");
+date.textContent=o.date;
+
+div.append(title,details,status,date);
+list.appendChild(div);
+});
+}
+</script>
+</body>
+</html>
 
 <div class="container">
   <h2>Email Login </h2>
